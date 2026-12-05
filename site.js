@@ -47,7 +47,7 @@ function header() {
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mobile.hidden){menu(false);toggle.focus();}});
 }
 function footer() {
-  document.getElementById('footer').innerHTML='<div class="foot-top"><a href="index.html">Шале в Карпатах</a><nav aria-label="Навігація внизу"><a href="'+catalogLink()+'">Наші шале</a><a href="'+a('faq')+'">Запитання</a></nav></div><div class="foot-word" aria-hidden="true">POLONYNA</div><div class="foot-end"><span>Українські Карпати</span><span>Портфолійний проєкт · Демоверсія</span></div>';
+  document.getElementById('footer').innerHTML='<div class="foot-top"><a href="index.html#header">Шале в Карпатах</a><nav aria-label="Навігація внизу"><a href="'+catalogLink()+'#main">Наші шале</a><a href="'+a('faq')+'">Запитання</a></nav></div><a class="foot-word" href="index.html#header" aria-label="Полонина — на головну">POLONYNA</a><div class="foot-end"><span>Українські Карпати</span><span>Портфолійний проєкт · Демоверсія</span></div>';
 }
 function field(name,title,value,min) {
   return '<label class="search-field">'+icon('calendar',23)+'<span class="field-body"><span class="field-label">'+title+'</span><strong data-show="'+name+'">'+dateShort(value)+'</strong></span>'+icon('down',15)+'<input type="date" aria-label="'+title+'" name="'+name+'" required min="'+min+'" value="'+value+'"></label>';
