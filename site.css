@@ -689,7 +689,14 @@ details[open] summary svg {
   gap:24px;
 }
 
+.foot-top a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+}
+
 .foot-word {
+  display:block;
   font-size:clamp(3rem,16.3vw,18.5rem);
   font-weight:850;
   letter-spacing:-.088em;
