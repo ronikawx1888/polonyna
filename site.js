@@ -103,19 +103,25 @@ function home() {
   const gallery=document.querySelector('.gallery-control');
   gallery.prepend(control);
   let pausedByGuest=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function showPlaybackState() {
-    const paused=film.paused;
-    control.setAttribute('aria-label',paused?'Відтворити відео':'Призупинити відео');
-    control.innerHTML=paused?'&#9654;':'&#10074;&#10074;';
+  let timer;
+  function updatePlayback() {
+    clearTimeout(timer);
+    control.setAttribute('aria-label', pausedByGuest ? 'Продовжити гортання' : 'Призупинити гортання');
+    control.innerHTML=pausedByGuest?'&#9654;':'&#10074;&#10074;';
+    if (pausedByGuest || document.hidden) {
+      film.pause();
+      return;
+    }
+    if (!film.hidden) film.play().catch(()=>{});
+    timer=setTimeout(()=>selectSlide((idx+1)%slides.length), 8000);
   }
   film.muted=true;
-  film.addEventListener('play',showPlaybackState);
-  film.addEventListener('pause',showPlaybackState);
-  film.addEventListener('error',()=>{film.hidden=true;control.hidden=true;});
+  film.addEventListener('error',()=>{film.hidden=true;});
   control.onclick=()=>{
-    pausedByGuest=!film.paused;
-    if(pausedByGuest)film.pause();else film.play().catch(showPlaybackState);
+    pausedByGuest=!pausedByGuest;
+    updatePlayback();
   };
+  document.addEventListener('visibilitychange',updatePlayback);
   window.polonynaFilmParts = [];
   const originalFilm = Promise.all(["assets/hero/part-01.js", "assets/hero/part-02.js", "assets/hero/part-03.js", "assets/hero/part-04.js", "assets/hero/part-05.js", "assets/hero/part-06.js"].map(src => new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -130,40 +136,24 @@ function home() {
   });
   const sources=[null, "assets/interior.webm", "assets/forest.webm"];
   const poster=document.getElementById('hero-img');
-  const frames=document.createElement('div');
-  frames.className='hero-frames';
-  frames.setAttribute('role','group');
-  frames.setAttribute('aria-label','Оберіть краєвид');
-  slides.forEach((slide,index)=>{
-    const button=document.createElement('button');
-    button.type='button';
-    button.setAttribute('aria-label',slide.label);
-    button.innerHTML=pic(slide.file,'');
-    button.onclick=()=>selectSlide(index);
-    frames.append(button);
-  });
-  gallery.before(frames);
   let idx=0;
   function selectSlide(index) {
     idx=index;
-    Array.from(frames.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===idx)));
     film.pause();
     poster.src='assets/'+slides[idx].file;
     poster.alt=slides[idx].alt;
     film.poster=poster.src;
     film.style.filter=idx===0?'url(#film-detail)':'none';
-    film.hidden=false;
-    control.hidden=false;
+    film.hidden=!sources[idx];
     if (idx === 0 && !sources[0]) {
       originalFilm.then(url => {
         sources[0] = url;
         if (idx === 0) selectSlide(0);
-      }).catch(() => { if (idx === 0) { film.hidden = true; control.hidden = true; } });
+      }).catch(() => { if (idx === 0) { film.hidden = true; } });
     } else {
       film.src=sources[idx];
     }
-    showPlaybackState();
-    if(sources[idx] && !pausedByGuest)film.play().catch(showPlaybackState);
+    updatePlayback();
     document.getElementById('slide-num').innerHTML='0'+(idx+1)+' <i>/</i> 03';
   }
   selectSlide(0);
